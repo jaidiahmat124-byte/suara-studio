@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suara Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDF0F6;
+    --card:#FFFFFF;
+    --ink:#1A2240;
+    --muted:#5B6482;
+    --line:#D3D9E8;
+    --soft:#F5F7FC;
+    --accent:#3446E0;
+    --accent-d:#2434B8;
+    --rec:#FF5A4F;
+    --rec-d:#E0433A;
+    --ok:#1E8A5A;
+    --err:#C62F2F;
+    --radius:14px;
+    --display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:400 16px/1.55 var(--body);
+  }
+  button,select,textarea,input{font:inherit;color:inherit}
+  .wrap{max-width:1160px; margin:0 auto; padding:28px 20px 56px}
+
+  /* header */
+  header{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:24px}
+  .brand{display:flex; align-items:center; gap:12px}
+  .mark{width:44px; height:44px; border-radius:12px; background:var(--ink); display:grid; place-items:center}
+  .mark svg{display:block}
+  h1{font:700 28px/1.1 var(--display); letter-spacing:-.02em; margin:0}
+  .sub{margin:2px 0 0; color:var(--muted); font-size:14px}
+  .pill{display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:13.5px; color:var(--muted)}
+  .pill i{width:9px; height:9px; border-radius:50%; background:#9AA3BD; display:block}
+  .pill.on i{background:var(--ok)} .pill.off i{background:var(--err)}
+  .pill.on{color:var(--ok)} .pill.off{color:var(--err)}
+
+  /* layout */
+  .grid{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:20px; align-items:start}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px}
+  .card h2{font:700 19px/1.2 var(--display); letter-spacing:-.01em; margin:0 0 14px}
+
+  /* narration */
+  textarea{
+    width:100%; min-height:380px; resize:vertical; border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; background:var(--soft); font-size:17px; line-height:1.65;
+  }
+  textarea:focus,select:focus,button:focus-visible,input:focus-visible{outline:3px solid rgba(52,70,224,.35); outline-offset:1px}
+  .meta{display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:space-between; align-items:center; margin-top:10px; color:var(--muted); font-size:14px}
+  .meta b{color:var(--ink); font-weight:600}
+  .link{background:none; border:0; padding:4px 2px; color:var(--accent); cursor:pointer; font-weight:600}
+  .link:hover{text-decoration:underline}
+
+  /* settings */
+  .field{margin-bottom:18px}
+  .field > label, .field > .lab{display:block; font-weight:600; font-size:14.5px; margin-bottom:7px}
+  select{
+    width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--soft); cursor:pointer;
+  }
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--soft); border:1px solid var(--line); padding:4px; border-radius:12px}
+  .seg input{position:absolute; opacity:0; pointer-events:none}
+  .seg label{display:block; text-align:center; padding:9px 8px; border-radius:9px; cursor:pointer; font-weight:600; color:var(--muted)}
+  .seg input:checked + label{background:var(--ink); color:#fff}
+  .seg input:focus-visible + label{outline:3px solid rgba(52,70,224,.35)}
+
+  .vibes{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  @media (max-width:420px){ .vibes{grid-template-columns:repeat(2,1fr)} }
+  .vibes input{position:absolute; opacity:0; pointer-events:none}
+  .vibes label{
+    display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; cursor:pointer;
+    padding:10px 6px; border:1px solid var(--line); border-radius:12px; background:var(--soft);
+    font-size:14px; font-weight:500; transition:transform .12s, background .12s, border-color .12s;
+  }
+  .vibes label span{font-size:22px; line-height:1.2}
+  .vibes label:hover{border-color:var(--accent)}
+  .vibes input:checked + label{background:var(--accent); color:#fff; border-color:var(--accent); transform:translateY(-2px)}
+  .vibes input:focus-visible + label{outline:3px solid rgba(52,70,224,.35); outline-offset:1px}
+
+  details{border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--soft)}
+  summary{cursor:pointer; font-weight:600; font-size:14.5px}
+  .sl{margin-top:12px}
+  .sl .row{display:flex; justify-content:space-between; font-size:14px}
+  .sl output{color:var(--muted); font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%; accent-color:var(--accent)}
+
+  .readout{margin:0; padding:10px 12px; border-radius:10px; background:var(--ink); color:#DDE3FF; font-size:13.5px; line-height:1.5}
+  .readout b{color:#fff; font-weight:600}
+
+  /* output */
+  .out{margin-top:20px}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+  .btn{
+    border:1px solid var(--line); background:var(--card); padding:11px 18px; border-radius:10px; cursor:pointer;
+    font-weight:600; display:inline-flex; align-items:center; gap:8px; transition:background .12s, transform .06s;
+  }
+  .btn:hover:not(:disabled){background:var(--soft)}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .btn.primary{background:var(--rec); border-color:var(--rec); color:#fff; font-size:17px; padding:13px 26px}
+  .btn.primary:hover:not(:disabled){background:var(--rec-d)}
+  .btn.dl{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn.dl:hover:not(:disabled){background:var(--accent-d)}
+  .status{min-height:24px; margin:14px 0 6px; font-size:15px; color:var(--muted)}
+  .status.ok{color:var(--ok)} .status.err{color:var(--err)}
+  .spin{width:16px; height:16px; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:sp .8s linear infinite; display:none}
+  .busy .spin{display:block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  audio{width:100%; margin:6px 0 14px}
+  .hint{font-size:13.5px; color:var(--muted); margin:10px 0 0}
+  code{background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:13px}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <rect x="2" y="10" width="3" height="6" rx="1.5" fill="#fff"/>
+          <rect x="7.5" y="5" width="3" height="16" rx="1.5" fill="#fff"/>
+          <rect x="13" y="1" width="3" height="24" rx="1.5" fill="#FF5A4F"/>
+          <rect x="18.5" y="7" width="3" height="12" rx="1.5" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Suara Studio</h1>
+        <p class="sub">Ubah naskah menjadi suara, lalu unduh sebagai WAV atau MP3.</p>
+      </div>
+    </div>
+    <span id="server" class="pill" role="status"><i></i><span>Memeriksa server...</span></span>
+  </header>
+
+  <div class="grid">
+
+    <!-- Naskah -->
+    <section class="card" aria-labelledby="h-naskah">
+      <h2 id="h-naskah">Naskah narasi</h2>
+      <label for="text" class="sr" style="position:absolute;left:-9999px">Teks narasi</label>
+      <!-- Tidak ada atribut maxlength: panjang teks tidak dibatasi -->
+      <textarea id="text" spellcheck="true" placeholder="Tulis atau tempel narasi Anda di sini. Tidak ada batas jumlah karakter."></textarea>
+      <div class="meta">
+        <span><b id="cChars">0</b> karakter &nbsp; <b id="cWords">0</b> kata &nbsp; perkiraan durasi <b id="cDur">0 dtk</b></span>
+        <span>
+          <button class="link" id="btnSample" type="button">Isi contoh teks</button>
+          <button class="link" id="btnClear" type="button">Kosongkan</button>
+        </span>
+      </div>
+    </section>
+
+    <!-- Pengaturan -->
+    <section class="card" aria-labelledby="h-set">
+      <h2 id="h-set">Karakter suara</h2>
+
+      <div class="field">
+        <label for="lang">Bahasa</label>
+        <select id="lang">
+          <option value="id-ID">Bahasa Indonesia</option>
+          <option value="en-US">English (Inggris)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="lab-gender">Jenis suara</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lab-gender">
+          <input type="radio" name="gender" id="g-f" value="f" checked><label for="g-f">Wanita</label>
+          <input type="radio" name="gender" id="g-m" value="m"><label for="g-m">Pria</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="prof">Karakter atau profesi</label>
+        <select id="prof"></select>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="lab-vibe">Emosi atau suasana</span>
+        <div class="vibes" id="vibes" role="radiogroup" aria-labelledby="lab-vibe"></div>
+      </div>
+
+      <div class="field">
+        <details>
+          <summary>Atur manual (opsional)</summary>
+          <div class="sl">
+            <div class="row"><label for="slRate">Kecepatan</label><output id="oRate">0</output></div>
+            <input type="range" id="slRate" min="-30" max="30" value="0">
+          </div>
+          <div class="sl">
+            <div class="row"><label for="slPitch">Nada</label><output id="oPitch">0</output></div>
+            <input type="range" id="slPitch" min="-30" max="30" value="0">
+          </div>
+          <div class="sl">
+            <div class="row"><label for="slVol">Volume</label><output id="oVol">0</output></div>
+            <input type="range" id="slVol" min="-30" max="30" value="0">
+          </div>
+          <button class="link" id="btnReset" type="button" style="margin-top:8px">Kembalikan ke bawaan</button>
+        </details>
+      </div>
+
+      <p class="readout" id="readout" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <!-- Hasil -->
+  <section class="card out" aria-labelledby="h-out">
+    <h2 id="h-out">Hasil audio</h2>
+    <div class="actions">
+      <button class="btn primary" id="btnGen" type="button"><span class="spin"></span><span id="genLabel">Buat audio</span></button>
+      <button class="btn" id="btnPrev" type="button">Dengar cepat</button>
+      <button class="btn" id="btnStop" type="button" disabled>Berhenti</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <audio id="player" controls preload="metadata"></audio>
+    <div class="actions">
+      <button class="btn dl" id="dlMp3" type="button" disabled>Unduh MP3</button>
+      <button class="btn dl" id="dlWav" type="button" disabled>Unduh WAV</button>
+    </div>
+    <p class="hint"><b>Buat audio</b> memakai server lokal (<code>server.py</code>) agar hasilnya bisa diunduh. <b>Dengar cepat</b> memakai suara bawaan browser: hanya untuk pratinjau dan tidak bisa diunduh.</p>
+  </section>
+
+</div>
+
+<script>
+/* ===================== Data ===================== */
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+const LANGS = {
+  'id-ID': {
+    speech: 'id-ID',
+    base: { m: 'id-ID-ArdiNeural', f: 'id-ID-GadisNeural' },
+    sample: 'Selamat datang di Suara Studio. Tulis atau tempel naskah narasi Anda di sini, pilih karakter suara serta suasana yang diinginkan, lalu tekan tombol Buat audio. Hasilnya bisa Anda unduh dalam format WAV atau MP3.'
+  },
+  'en-US': {
+    speech: 'en-US',
+    base: { m: 'en-US-GuyNeural', f: 'en-US-JennyNeural' },
+    sample: 'Welcome to Suara Studio. Write or paste your narration here, choose a voice character and a mood, then press Create audio. You can download the result as a WAV or MP3 file.'
+  }
+};
+
+/* r = kecepatan (%), p = nada (Hz), v = volume (%), en = suara Inggris per gender.
+   Bahasa Indonesia hanya punya satu suara pria dan satu wanita, jadi perbedaan
+   karakter di sana dibentuk lewat kecepatan, nada, dan volume. */
+const PROF_GROUPS = [
+  { label: 'Media dan siaran', items: [
+    { id:'narator',   label:'Narator dokumenter',   r:-5,  p:-3,  v:0,  en:{m:'en-US-ChristopherNeural', f:'en-US-AriaNeural'} },
+    { id:'berita',    label:'Penyiar berita',       r:5,   p:0,   v:5,  en:{m:'en-US-GuyNeural',          f:'en-US-JennyNeural'} },
+    { id:'radio',     label:'Penyiar radio',        r:8,   p:2,   v:8,  en:{m:'en-US-EricNeural',         f:'en-US-MichelleNeural'} },
+    { id:'mc',        label:'Pembawa acara (MC)',   r:10,  p:3,   v:10, en:{m:'en-US-DavisNeural',        f:'en-US-AriaNeural'} },
+    { id:'podcast',   label:'Podcaster',            r:2,   p:-1,  v:0,  en:{m:'en-US-BrianNeural',        f:'en-US-EmmaNeural'} },
+    { id:'trailer',   label:'Narator trailer film', r:-12, p:-8,  v:10, en:{m:'en-US-RogerNeural',        f:'en-US-AvaNeural'} },
+    { id:'olahraga',  label:'Komentator olahraga',  r:16,  p:4,   v:15, en:{m:'en-US-SteffanNeural',      f:'en-US-MichelleNeural'} }
+  ]},
+  { label: 'Pendidikan dan kesehatan', items: [
+    { id:'guru',      label:'Guru atau dosen',      r:-3,  p:0,   v:3,  en:{m:'en-US-AndrewNeural',       f:'en-US-EmmaNeural'} },
+    { id:'dokter',    label:'Dokter',               r:-6,  p:-2,  v:0,  en:{m:'en-US-ChristopherNeural',  f:'en-US-JennyNeural'} },
+    { id:'meditasi',  label:'Pemandu meditasi',     r:-18, p:-4,  v:-12,en:{m:'en-US-DavisNeural',        f:'en-US-AriaNeural'} },
+    { id:'ilmuwan',   label:'Ilmuwan atau peneliti',r:-2,  p:-2,  v:0,  en:{m:'en-US-BrianNeural',        f:'en-US-AvaNeural'} }
+  ]},
+  { label: 'Layanan dan bisnis', items: [
+    { id:'cs',        label:'Customer service',     r:0,   p:3,   v:5,  en:{m:'en-US-GuyNeural',          f:'en-US-JennyNeural'} },
+    { id:'resepsionis',label:'Resepsionis',         r:-2,  p:3,   v:0,  en:{m:'en-US-AndrewNeural',       f:'en-US-AvaNeural'} },
+    { id:'pemandu',   label:'Pemandu wisata',       r:4,   p:2,   v:8,  en:{m:'en-US-EricNeural',         f:'en-US-MichelleNeural'} },
+    { id:'motivator', label:'Motivator atau pembicara', r:7, p:1,  v:12, en:{m:'en-US-DavisNeural',        f:'en-US-EmmaNeural'} },
+    { id:'pilot',     label:'Pilot atau kapten',    r:-4,  p:-6,  v:3,  en:{m:'en-US-RogerNeural',        f:'en-US-AriaNeural'} }
+  ]},
+  { label: 'Cerita dan seni', items: [
+    { id:'dongeng',   label:'Pendongeng',           r:-8,  p:2,   v:0,  en:{m:'en-US-BrianNeural',        f:'en-US-EmmaNeural'} },
+    { id:'penyair',   label:'Pembaca puisi',        r:-14, p:-2,  v:-5, en:{m:'en-US-ChristopherNeural',  f:'en-US-AriaNeural'} },
+    { id:'detektif',  label:'Detektif noir',        r:-8,  p:-8,  v:-3, en:{m:'en-US-RogerNeural',        f:'en-US-AvaNeural'} }
+  ]},
+  { label: 'Usia dan karakter', items: [
+    { id:'anak',      label:'Anak-anak',            r:5,   p:28,  v:5,  en:{m:'en-US-AnaNeural',          f:'en-US-AnaNeural'} },
+    { id:'remaja',    label:'Remaja',               r:8,   p:9,   v:3,  en:{m:'en-US-SteffanNeural',      f:'en-US-MichelleNeural'} },
+    { id:'dewasa',    label:'Dewasa (bawaan)',      r:0,   p:0,   v:0,  en:{m:'en-US-GuyNeural',          f:'en-US-JennyNeural'} },
+    { id:'lansia',    label:'Kakek atau nenek',     r:-12, p:-6,  v:-3, en:{m:'en-US-RogerNeural',        f:'en-US-EmmaNeural'} },
+    { id:'komandan',  label:'Komandan atau tentara',r:2,   p:-10, v:15, en:{m:'en-US-SteffanNeural',      f:'en-US-AriaNeural'} }
+  ]}
+];
+const PROFS = {};
+PROF_GROUPS.forEach(g => g.items.forEach(i => PROFS[i.id] = i));
+
+const EMOS = [
+  { id:'netral',   label:'Netral',    icon:'🙂', r:0,   p:0,   v:0 },
+  { id:'ceria',    label:'Ceria',     icon:'😄', r:12,  p:8,   v:8 },
+  { id:'sedih',    label:'Sedih',     icon:'😢', r:-18, p:-10, v:-10 },
+  { id:'puitis',   label:'Puitis',    icon:'🌙', r:-15, p:-2,  v:-5 },
+  { id:'semangat', label:'Semangat',  icon:'🔥', r:20,  p:6,   v:15 },
+  { id:'tenang',   label:'Tenang',    icon:'🍃', r:-10, p:-4,  v:-8 },
+  { id:'marah',    label:'Marah',     icon:'😠', r:10,  p:-4,  v:20 },
+  { id:'romantis', label:'Romantis',  icon:'💞', r:-12, p:-3,  v:-10 },
+  { id:'misterius',label:'Misterius', icon:'🕯️', r:-14, p:-8,  v:-5 },
+  { id:'dramatis', label:'Dramatis',  icon:'🎭', r:-8,  p:4,   v:12 },
+  { id:'lembut',   label:'Berbisik',  icon:'🤫', r:-10, p:2,   v:-30 },
+  { id:'jenaka',   label:'Jenaka',    icon:'😜', r:10,  p:12,  v:5 }
+];
+const EMO_BY_ID = Object.fromEntries(EMOS.map(e => [e.id, e]));
+
+/* ===================== Elemen ===================== */
+const $ = id => document.getElementById(id);
+const el = {
+  text:$('text'), lang:$('lang'), prof:$('prof'), vibes:$('vibes'),
+  slRate:$('slRate'), slPitch:$('slPitch'), slVol:$('slVol'),
+  oRate:$('oRate'), oPitch:$('oPitch'), oVol:$('oVol'),
+  readout:$('readout'), status:$('status'), player:$('player'),
+  btnGen:$('btnGen'), genLabel:$('genLabel'), btnPrev:$('btnPrev'), btnStop:$('btnStop'),
+  dlMp3:$('dlMp3'), dlWav:$('dlWav'), server:$('server')
+};
+const API = location.protocol === 'file:' ? 'http://localhost:5000' : '';
+
+/* ===================== Bangun pilihan ===================== */
+PROF_GROUPS.forEach(g => {
+  const og = document.createElement('optgroup');
+  og.label = g.label;
+  g.items.forEach(i => {
+    const o = document.createElement('option');
+    o.value = i.id; o.textContent = i.label;
+    og.appendChild(o);
+  });
+  el.prof.appendChild(og);
+});
+el.prof.value = 'dewasa';
+
+EMOS.forEach((e, idx) => {
+  const wrap = document.createDocumentFragment();
+  const inp = document.createElement('input');
+  inp.type = 'radio'; inp.name = 'emo'; inp.id = 'emo-' + e.id; inp.value = e.id;
+  if (idx === 0) inp.checked = true;
+  const lab = document.createElement('label');
+  lab.htmlFor = inp.id;
+  lab.innerHTML = '<span aria-hidden="true">' + e.icon + '</span>' + e.label;
+  wrap.append(inp, lab);
+  el.vibes.appendChild(wrap);
+});
+
+/* ===================== Parameter suara ===================== */
+const getGender = () => document.querySelector('input[name=gender]:checked').value;
+const getEmo = () => document.querySelector('input[name=emo]:checked').value;
+const sign = n => (n >= 0 ? '+' : '') + n;
+
+function computeParams() {
+  const lang = el.lang.value, gender = getGender();
+  const p = PROFS[el.prof.value], e = EMO_BY_ID[getEmo()];
+  const rate  = clamp(p.r + e.r + +el.slRate.value,  -50, 100);
+  const pitch = clamp(p.p + e.p + +el.slPitch.value, -50, 50);
+  const vol   = clamp(p.v + e.v + +el.slVol.value,   -50, 50);
+  const voice = lang === 'id-ID' ? LANGS[lang].base[gender] : p.en[gender];
+  return {
+    lang, gender, voice, rate, pitch, vol,
+    rateStr: sign(rate) + '%', pitchStr: sign(pitch) + 'Hz', volStr: sign(vol) + '%'
+  };
+}
+
+function refresh() {
+  el.oRate.textContent = sign(+el.slRate.value);
+  el.oPitch.textContent = sign(+el.slPitch.value);
+  el.oVol.textContent = sign(+el.slVol.value);
+  const m = computeParams();
+  el.readout.innerHTML = 'Suara <b>' + m.voice + '</b> dengan kecepatan <b>' + m.rateStr +
+    '</b>, nada <b>' + m.pitchStr + '</b>, volume <b>' + m.volStr + '</b>';
+  updateCounts();
+}
+
+function updateCounts() {
+  const t = el.text.value;
+  const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+  $('cChars').textContent = t.length.toLocaleString('id-ID');
+  $('cWords').textContent = words.toLocaleString('id-ID');
+  const m = computeParams();
+  const secs = Math.round(words / (150 * (1 + m.rate / 100)) * 60);
+  $('cDur').textContent = secs >= 60 ? Math.floor(secs / 60) + ' mnt ' + (secs % 60) + ' dtk' : secs + ' dtk';
+}
+
+['change', 'input'].forEach(ev => {
+  el.lang.addEventListener(ev, refresh);
+  el.prof.addEventListener(ev, refresh);
+  el.slRate.addEventListener(ev, refresh);
+  el.slPitch.addEventListener(ev, refresh);
+  el.slVol.addEventListener(ev, refresh);
+});
+document.querySelectorAll('input[name=gender], input[name=emo]').forEach(i => i.addEventListener('change', refresh));
+el.text.addEventListener('input', updateCounts);
+$('btnReset').addEventListener('click', () => {
+  el.slRate.value = el.slPitch.value = el.slVol.value = 0; refresh();
+});
+$('btnSample').addEventListener('click', () => { el.text.value = LANGS[el.lang.value].sample; updateCounts(); });
+$('btnClear').addEventListener('click', () => { el.text.value = ''; updateCounts(); el.text.focus(); });
+
+function setStatus(msg, kind) {
+  el.status.textContent = msg;
+  el.status.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+/* ===================== Status server ===================== */
+async function checkServer() {
+  try {
+    const r = await fetch(API + '/api/health', { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    el.server.className = 'pill on';
+    el.server.lastChild.textContent = 'Server audio terhubung';
+  } catch (e) {
+    el.server.className = 'pill off';
+    el.server.lastChild.textContent = 'Server audio belum jalan';
+  }
+}
+
+/* ===================== Dengar cepat (suara browser) ===================== */
+let browserVoices = [];
+function loadBrowserVoices() { browserVoices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if ('speechSynthesis' in window) {
+  loadBrowserVoices();
+  speechSynthesis.addEventListener('voiceschanged', loadBrowserVoices);
+}
+
+function pickBrowserVoice(lang, gender) {
+  const pref = lang.split('-')[0].toLowerCase();
+  const list = browserVoices.filter(v => v.lang.toLowerCase().startsWith(pref));
+  if (!list.length) return null;
+  const maleHint = /\b(male|david|mark|guy|george|daniel|alex|fred|ardi|andika|rizki|james|ryan)\b/i;
+  const femaleHint = /(female|zira|hazel|samantha|karen|victoria|gadis|damayanti|jenny|aria|susan|siti|moira|fiona)/i;
+  const hint = gender === 'm' ? maleHint : femaleHint;
+  const other = gender === 'm' ? femaleHint : maleHint;
+  return list.find(v => hint.test(v.name) && !other.test(v.name)) || list.find(v => !other.test(v.name)) || list[0];
+}
+
+function chunkForBrowser(text, limit = 180) {
+  const out = [];
+  text.split(/\n+/).forEach(par => {
+    const sentences = par.match(/[^.!?…]+[.!?…]*\s*/g) || [par];
+    let buf = '';
+    sentences.forEach(s => {
+      while (s.length > limit) {
+        if (buf.trim()) { out.push(buf.trim()); buf = ''; }
+        out.push(s.slice(0, limit)); s = s.slice(limit);
+      }
+      if ((buf + s).length > limit) { if (buf.trim()) out.push(buf.trim()); buf = s; }
+      else buf += s;
+    });
+    if (buf.trim()) out.push(buf.trim());
+  });
+  return out;
+}
+
+function stopPreview() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  el.btnStop.disabled = true;
+}
+
+el.btnPrev.addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) { setStatus('Browser ini tidak mendukung suara bawaan.', 'err'); return; }
+  const text = el.text.value.trim();
+  if (!text) { setStatus('Tulis naskah dulu.', 'err'); return; }
+  stopPreview();
+  const m = computeParams();
+  const voice = pickBrowserVoice(m.lang, m.gender);
+  const chunks = chunkForBrowser(text);
+  setStatus('Memutar pratinjau dengan suara bawaan browser. Karakter bisa berbeda dari hasil unduhan.', '');
+  el.btnStop.disabled = false;
+  chunks.forEach((c, i) => {
+    const u = new SpeechSynthesisUtterance(c);
+    u.lang = LANGS[m.lang].speech;
+    if (voice) u.voice = voice;
+    u.rate = clamp(1 + m.rate / 100, 0.5, 2);
+    u.pitch = clamp(1 + m.pitch / 50, 0.1, 2);
+    u.volume = clamp(0.85 + m.vol / 100, 0.1, 1);
+    if (i === chunks.length - 1) u.onend = () => { el.btnStop.disabled = true; setStatus('', ''); };
+    speechSynthesis.speak(u);
+  });
+});
+el.btnStop.addEventListener('click', () => { stopPreview(); setStatus('', ''); });
+
+/* ===================== Buat audio (server) ===================== */
+let mp3Blob = null, wavBlob = null, audioUrl = null;
+
+function setBusy(b) {
+  el.btnGen.disabled = b;
+  el.btnGen.classList.toggle('busy', b);
+  el.genLabel.textContent = b ? 'Sedang membuat audio...' : 'Buat audio';
+}
+
+el.btnGen.addEventListener('click', async () => {
+  const text = el.text.value.trim();
+  if (!text) { setStatus('Tulis naskah dulu.', 'err'); el.text.focus(); return; }
+  stopPreview();
+  const m = computeParams();
+  setBusy(true);
+  el.dlMp3.disabled = el.dlWav.disabled = true;
+  setStatus('Membuat audio. Naskah yang panjang butuh waktu lebih lama.', '');
+  try {
+    const res = await fetch(API + '/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, voice: m.voice, gender: m.gender, rate: m.rateStr, pitch: m.pitchStr, volume: m.volStr })
+    });
+    if (!res.ok) throw new Error((await res.text()) || ('Kode ' + res.status));
+    mp3Blob = await res.blob();
+    wavBlob = null;
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioUrl = URL.createObjectURL(mp3Blob);
+    el.player.src = audioUrl;
+    el.dlMp3.disabled = el.dlWav.disabled = false;
+    setStatus('Audio siap. Putar di bawah atau unduh.', 'ok');
+    el.player.play().catch(() => {});
+    checkServer();
+  } catch (e) {
+    const offline = e instanceof TypeError;
+    setStatus(offline
+      ? 'Server audio tidak terjangkau. Jalankan "python server.py" lalu buka http://localhost:5000.'
+      : 'Gagal membuat audio: ' + e.message, 'err');
+  } finally {
+    setBusy(false);
+  }
+});
+
+/* ===================== Unduh MP3 dan WAV ===================== */
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function encodeWav(ab) {
+  const ch = ab.numberOfChannels, sr = ab.sampleRate, len = ab.length;
+  const dataBytes = len * ch * 2;
+  const buf = new ArrayBuffer(44 + dataBytes);
+  const v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + dataBytes, true); w(8, 'WAVE');
+  w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, dataBytes, true);
+  const chans = [];
+  for (let c = 0; c < ch; c++) chans.push(ab.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < len; i++) {
+    for (let c = 0; c < ch; c++) {
+      const s = Math.max(-1, Math.min(1, chans[c][i]));
+      v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      o += 2;
+    }
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function mp3ToWav(blob) {
+  const data = await blob.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  try {
+    const audio = await ctx.decodeAudioData(data);
+    return encodeWav(audio);
+  } finally {
+    ctx.close();
+  }
+}
+
+el.dlMp3.addEventListener('click', () => {
+  if (mp3Blob) saveBlob(mp3Blob, 'suara-' + stamp() + '.mp3');
+});
+
+el.dlWav.addEventListener('click', async () => {
+  if (!mp3Blob) return;
+  const label = el.dlWav.textContent;
+  el.dlWav.disabled = true; el.dlWav.textContent = 'Mengonversi ke WAV...';
+  try {
+    if (!wavBlob) wavBlob = await mp3ToWav(mp3Blob);
+    saveBlob(wavBlob, 'suara-' + stamp() + '.wav');
+  } catch (e) {
+    setStatus('Konversi WAV gagal: ' + e.message, 'err');
+  } finally {
+    el.dlWav.disabled = false; el.dlWav.textContent = label;
+  }
+});
+
+/* ===================== Mulai ===================== */
+refresh();
+checkServer();
+</script>
+</body>
+</html>
